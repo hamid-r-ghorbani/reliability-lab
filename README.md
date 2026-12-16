@@ -34,6 +34,12 @@ The project demonstrates a backend engineer who thinks about correctness before 
 
 The implementation is intentionally small: the HTTP boundary, domain service, and in-memory store are separate so the reliability rules can later be adapted to PostgreSQL, a durable queue, and a real delivery worker.
 
+## Architecture
+
+The delivery path makes the reliability controls explicit: ingestion records the request, the idempotency store prevents duplicate work, the delivery worker performs attempts, and retry or dead-letter handling preserves failure state.
+
+![Webhook reliability architecture](docs/architecture-visual.png)
+
 ## Run locally
 
 Requires Node 24+.
