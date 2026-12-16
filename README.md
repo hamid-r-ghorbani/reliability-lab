@@ -1,10 +1,28 @@
-# Reliability Lab
+# Reliable Webhook Delivery Lab
 
-A small TypeScript/Node service for studying the failure modes of SaaS webhook delivery.
+Production-minded TypeScript and Node.js lab for reliable webhook delivery, idempotency, retries, exponential backoff, and dead-letter handling.
+
+This project makes failure modes in SaaS integrations easy to reproduce, inspect, and test. It focuses on the boundary between an API accepting work and a downstream system actually observing it.
+
+![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-native%20type%20stripping-3178C6?logo=typescript&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-6%20passing-2ea44f)
+
+## Why this exists
+
+An HTTP timeout does not prove that a downstream service rejected a request. Retrying without an idempotency strategy can turn an availability problem into a duplicate side effect.
+
+This lab demonstrates how to make that behavior explicit with:
+
+- idempotency keys and request fingerprints;
+- stable delivery identities across retry attempts;
+- bounded retries with exponential backoff;
+- terminal dead-letter states for repeatedly failing work;
+- protection against mutating delivered or dead-lettered work.
 
 This is a portfolio lab, not a production-ready delivery platform. It intentionally keeps storage in memory so the reliability rules are easy to inspect and test. The next production adapter would persist deliveries and idempotency keys in PostgreSQL and move attempts through a durable queue.
 
-## Hiring signal
+## What this demonstrates
 
 The project demonstrates a backend engineer who thinks about correctness before happy-path throughput:
 
@@ -14,7 +32,9 @@ The project demonstrates a backend engineer who thinks about correctness before 
 - repeated failures become dead-lettered instead of retrying forever;
 - terminal deliveries cannot be mutated accidentally.
 
-## Run
+The implementation is intentionally small: the HTTP boundary, domain service, and in-memory store are separate so the reliability rules can later be adapted to PostgreSQL, a durable queue, and a real delivery worker.
+
+## Run locally
 
 Requires Node 24+.
 
@@ -24,6 +44,15 @@ npm start
 ```
 
 The server listens on `http://localhost:3000`.
+
+## API surface
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/healthz` | Check service health. |
+| `POST` | `/webhooks` | Enqueue a webhook using an `Idempotency-Key` header. |
+| `GET` | `/webhooks/:id` | Inspect delivery state and retry metadata. |
+| `POST` | `/webhooks/:id/attempt` | Simulate a worker success or failure. |
 
 ## Lab flow
 
@@ -61,3 +90,8 @@ Invoke-RestMethod http://localhost:3000/webhooks/<id>/attempt -Method Post `
 - an outbox or transaction boundary between business state and enqueueing;
 - structured logs, metrics, and traces;
 - a real HTTP delivery adapter with timeout and response classification.
+
+## Related documentation
+
+- [Architecture and invariants](docs/architecture.md)
+- [Duplicate webhook side effects case study](docs/what-breaks-in-production.md)

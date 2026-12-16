@@ -1,5 +1,17 @@
 {
   "name": "reliability-lab",
+  "description": "A TypeScript and Node.js lab for reliable webhook delivery, idempotency, retries, and dead-letter handling.",
+  "keywords": [
+    "webhooks",
+    "idempotency",
+    "retries",
+    "reliability",
+    "distributed-systems",
+    "backend",
+    "node.js",
+    "typescript",
+    "saas"
+  ],
   "private": true,
   "type": "module",
   "scripts": {
